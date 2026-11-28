@@ -6,6 +6,7 @@ metadata:
   name: forgejo-ssh-tailscale
   annotations:
     tailscale.com/hostname: git-ssh
+    tailscale.com/tags: tag:git-ssh
 spec:
   type: LoadBalancer
   loadBalancerClass: tailscale
