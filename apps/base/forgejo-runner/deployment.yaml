@@ -24,6 +24,8 @@ spec:
             - dockerd
             - --host=tcp://127.0.0.1:2375
             - --tls=false
+            - --mtu=1280
+            - --default-network-opt=bridge=com.docker.network.driver.mtu=1280
           env:
             - name: DOCKER_TLS_CERTDIR
               value: ""
