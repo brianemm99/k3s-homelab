@@ -48,6 +48,8 @@ spec:
               value: "false"
             - name: WEBUI_URL
               value: https://chat.toyger-court.ts.net
+            - name: CORS_ALLOW_ORIGIN
+              value: https://chat.toyger-court.ts.net
             # llama-server has one slot (--parallel 1): don't spend it on
             # background tasks. Saved to the database on first start.
             - name: ENABLE_TITLE_GENERATION
