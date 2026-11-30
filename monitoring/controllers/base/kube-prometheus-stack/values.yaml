@@ -38,7 +38,7 @@ data:
               resources:
                 requests:
                   storage: 2Gi
-     kubeControllerManager:
+    kubeControllerManager:
       enabled: false
     kubeScheduler:
       enabled: false
