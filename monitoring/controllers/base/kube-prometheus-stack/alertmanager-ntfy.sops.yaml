@@ -1,0 +1,22 @@
+apiVersion: v1
+data:
+    token: ENC[AES256_GCM,data:KPpt4hlCNDJZ/er/5nmrVN23s1Gpz2cox47iTbD4AvMMsxww665ufy81mKs=,iv:I8IbXZfWI8kWja/x3vkHN3WlNY0dcFZMtgxxUfdTA5M=,tag:EX9y35iAUdW4nLX034RCfA==,type:str]
+kind: Secret
+metadata:
+    name: alertmanager-ntfy
+    namespace: monitoring
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBMZlFyV3lVZDdVVURFb0Jl
+            MlFHSHUrN2lRc25SL3paV2FtZ1NOOGNaMnhZCkMrdm1oZVZueHE5Q1AyRkRtM0JL
+            T1cydjhDOXBSU1NzRU9TNzVNMldqN0kKLS0tIEl5ZmhVV0lVbnRJSUNaZ0VNV2sv
+            WnJPT09FbWZaaWRtT1pJNTFUOWJJNGMKHlrTInZJC1VWqwx2ZeUK8I/kvaw5OIFR
+            B/gqRXpWg5sZsQPQlNol7pdoERy/Vj+NOvdrbU999OkdyfEC/ZCUkA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1m53mdahgvspp3j7smcw7y7zv9jw0kjqjaktyj4g88e5jlrj3cvzs7v64ms
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-11-30T04:24:50Z"
+    mac: ENC[AES256_GCM,data:H2yxDwBLpPYdcjEHYhUqCf8okpWWhGF0FnSeET8G/IKyJ+L5tO8Tx66YFNq+2DH7huT60y4Jb9pPUmWCbV1VpAW3ikCiexj7P2BEiPhouttcq6DuR87zRLaW2S94E2CSbaV/A7eMVR85mkLBNZTajdD6VwLu/mTaSVcPZ4dGINw=,iv:1R/z6FIJomXthDJdqCoBdtOwNM/XnzAuwYKbZboD4DE=,tag:p23y3q+JzvRPcEgegIsDdw==,type:str]
+    version: 3.13.3

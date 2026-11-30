@@ -6,3 +6,4 @@ resources:
   - release.yaml
   - values.yaml
   - grafana-admin-credentials.sops.yaml
+  - alertmanager-ntfy.sops.yaml

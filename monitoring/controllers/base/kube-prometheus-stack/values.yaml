@@ -38,3 +38,40 @@ data:
               resources:
                 requests:
                   storage: 2Gi
+     kubeControllerManager:
+      enabled: false
+    kubeScheduler:
+      enabled: false
+    kubeProxy:
+      enabled: false
+    kubeEtcd:
+      enabled: false
+    defaultRules:
+      disabled:
+        # Always true by design: the tower may be drained or off at any time
+        KubeCPUOvercommit: true
+        KubeMemoryOvercommit: true
+    alertmanager:
+      alertmanagerSpec:
+        secrets:
+          - alertmanager-ntfy   # mounted at /etc/alertmanager/secrets/alertmanager-ntfy/
+      config:
+        route:
+          receiver: "null"                  # anything not matched below goes nowhere
+          group_by: [alertname, namespace]
+          group_wait: 30s
+          group_interval: 5m
+          repeat_interval: 12h
+          routes:
+            - receiver: ntfy
+              matchers:
+                - severity =~ "warning|critical"
+        receivers:
+          - name: "null"
+          - name: ntfy
+            webhook_configs:
+              - url: http://ntfy.ntfy.svc.cluster.local/homelab-alerts?template=alertmanager
+                send_resolved: true
+                http_config:
+                  authorization:
+                    credentials_file: /etc/alertmanager/secrets/alertmanager-ntfy/token
