@@ -44,6 +44,31 @@ data:
       enabled: false
     kubeProxy:
       enabled: false
+    additionalPrometheusRulesMap:
+      homelab-disk:
+        groups:
+          - name: homelab.disk
+            rules:
+              - alert: NodeDiskNearKubeletEviction
+                expr: |
+                  node_filesystem_avail_bytes{job="node-exporter",mountpoint=~"/|/var/lib/rancher"}
+                    / node_filesystem_size_bytes{job="node-exporter",mountpoint=~"/|/var/lib/rancher"} * 100 < 25
+                for: 15m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: Disk is getting close to the kubelet's eviction threshold.
+                  description: '{{ $labels.mountpoint }} on {{ $labels.instance }} has {{ printf "%.0f" $value }}% free. The kubelet starts evicting pods at 15%.'
+              - alert: NodeDiskNearKubeletEviction
+                expr: |
+                  node_filesystem_avail_bytes{job="node-exporter",mountpoint=~"/|/var/lib/rancher"}
+                    / node_filesystem_size_bytes{job="node-exporter",mountpoint=~"/|/var/lib/rancher"} * 100 < 18
+                for: 5m
+                labels:
+                  severity: critical
+                annotations:
+                  summary: Disk is about to reach the kubelet's eviction threshold.
+                  description: '{{ $labels.mountpoint }} on {{ $labels.instance }} has {{ printf "%.0f" $value }}% free. Below 15% the kubelet evicts pods; free space now.'
     kubeEtcd:
       enabled: false
     defaultRules:
