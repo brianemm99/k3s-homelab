@@ -10,6 +10,9 @@ spec:
     spec:
       template:
         spec:
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: "true"
+          automountServiceAccountToken: false
           containers:
             - name: renovate
               image: renovate/renovate:latest

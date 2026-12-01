@@ -1,11 +1,44 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended"
+  ],
   "flux": {
-    "managerFilePatterns": ["infrastructure/**/*.yaml", "apps/**/*.yaml", "clusters/**/*.yaml"]
+    "managerFilePatterns": [
+      "infrastructure/**/*.yaml",
+      "apps/**/*.yaml",
+      "clusters/**/*.yaml",
+      "monitoring/**/*.yaml"
+    ]
   },
   "kubernetes": {
-    "managerFilePatterns": ["infrastructure/**/*.yaml", "apps/**/*.yaml"]
+    "managerFilePatterns": [
+      "infrastructure/**/*.yaml",
+      "apps/**/*.yaml",
+      "monitoring/**/*.yaml"
+    ]
   },
-  "ignorePaths": ["**/*.sops.yaml"]
+  "ignorePaths": [
+    "**/*.sops.yaml",
+    "apps/base/n8n/**",
+    "apps/staging/n8n/**"
+  ],
+  "packageRules": [
+    {
+      "description": "llama.cpp: tags are server-<backend>-b<build>, which Docker versioning rejects. Only offer builds of the same backend (rocm stays rocm), pin the digest, and only open a PR when approved on the Dependency Dashboard. No minimumReleaseAge: ghcr.io gives Renovate no release timestamps, so since Renovate 42 an age rule would hold every update forever.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/ggml-org/llama.cpp"
+      ],
+      "versioning": "regex:^(?<compatibility>server-(?:rocm|vulkan))-b(?<major>\\d+)$",
+      "pinDigests": true,
+      "dependencyDashboardApproval": true,
+      "schedule": [
+        "* * * * 6"
+      ],
+      "commitMessageTopic": "llama.cpp server image"
+    }
+  ]
 }
