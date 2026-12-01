@@ -83,5 +83,5 @@ spec:
         - name: runner-data
           emptyDir: {}
         - name: docker-storage
-          persistentVolumeClaim:
-            claimName: forgejo-runner-docker-cache
+          emptyDir:
+            sizeLimit: 40Gi
