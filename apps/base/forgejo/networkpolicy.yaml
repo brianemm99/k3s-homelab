@@ -11,9 +11,28 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    - ports:
+    # Web: Tailscale proxy (sign-in), cloudflared (public portfolio), CI runner
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+        - podSelector:
+            matchLabels:
+              app: cloudflared
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: forgejo-runner
+          podSelector:
+            matchLabels:
+              app: forgejo-runner
+      ports:
         - protocol: TCP
           port: 3000
-        # ssh only exposed to Tailscale Service
+    # Git over SSH: the Tailscale only
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+      ports:
         - protocol: TCP
           port: 2222
