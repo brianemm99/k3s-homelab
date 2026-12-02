@@ -8,6 +8,7 @@ spec:
   concurrencyPolicy: Forbid
   jobTemplate:
     spec:
+      activeDeadlineSeconds: 3600
       template:
         spec:
           nodeSelector:
@@ -18,7 +19,12 @@ spec:
               image: renovate/renovate:latest
               args:
                 - brianemm99/k3s-homelab
-
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 512Mi
+                limits:
+                  memory: 2Gi
               envFrom:
                 - secretRef:
                     name: renovate-container-env
