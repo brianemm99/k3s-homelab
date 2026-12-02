@@ -1,0 +1,65 @@
+#!/bin/bash
+# Measures llama-server speed from the API response itself, so it doesn't
+# depend on what a given llama.cpp build prints to its log.
+#
+# Usage:
+#   scripts/llm-bench.sh <prompt-file> [runs] [max-tokens]
+#
+# It asks for the API key and keeps it only inside
+# this script while it runs: not exported, not in shell history, not on any
+# command line, and gone when the script ends.
+# make a file with a promt to point the script to
+#
+set -euo pipefail
+
+prompt_file=${1:?usage: $0 <prompt-file> [runs] [max-tokens]}
+runs=${2:-3}
+max_tokens=${3:-1024}
+url=${LLM_URL:-https://llm.toyger-court.ts.net}
+command -v jq >/dev/null || {
+  echo "needs jq" >&2
+  exit 1
+}
+
+read -rs -p "llm API key: " api_key </dev/tty
+echo >&2
+[ -n "$api_key" ] || {
+  echo "no key entered" >&2
+  exit 1
+}
+
+body=$(jq -n --rawfile p "$prompt_file" --argjson n "$max_tokens" '{
+  model: "qwen3.8-27b",
+  messages: [{role: "user", content: $p}],
+  max_tokens: $n,
+  stream: false,
+  cache_prompt: false,
+  seed: 42
+}')
+
+printf '%-4s %8s %8s %10s %10s %9s\n' run prompt_n gen_n prompt_t/s gen_t/s wall_s
+for i in $(seq 1 "$runs"); do
+  # The key goes to curl through a pipe (-H @- reads headers from it), never
+  # as an argument, so it can't be seen in the process list. printf is a bash
+  # builtin, so it doesn't show up as a separate process either.
+  out=$(printf 'Authorization: Bearer %s\n' "$api_key" |
+    curl -sS --fail-with-body -m 900 -w '\n%{time_total}' "$url/v1/chat/completions" \
+      -H @- \
+      -H "Content-Type: application/json" \
+      -d "$body")
+  wall=${out##*$'\n'}
+  resp=${out%$'\n'*}
+  if echo "$resp" | jq -e '.timings' >/dev/null; then
+    echo "$resp" | jq -r --arg i "$i" --arg w "$wall" \
+      '[$i, .timings.prompt_n, .timings.predicted_n,
+        (.timings.prompt_per_second*10|round/10), (.timings.predicted_per_second*10|round/10),
+        ($w|tonumber*10|round/10)] | @tsv' |
+      awk -F'\t' '{printf "%-4s %8s %8s %10s %10s %9s\n",$1,$2,$3,$4,$5,$6}'
+  else
+    # Fallback if a build stops returning timings: whole-request average,
+    # which includes prompt processing, so it reads lower than gen_t/s.
+    n=$(echo "$resp" | jq -r '.usage.completion_tokens')
+    awk -v i="$i" -v n="$n" -v w="$wall" 'BEGIN {
+      printf "%-4s %8s %8s %10s %10.1f %9.1f  (no timings in response; gen_t/s = tokens/wall)\n", i, "-", n, "-", n / w, w }'
+  fi
+done
