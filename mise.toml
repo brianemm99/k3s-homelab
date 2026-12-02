@@ -8,6 +8,3 @@ cilium-cli = "latest"
 age = "latest"
 sops = "latest"
 cloudflared = "latest"
-
-[env]
-KUBECONFIG = "{{config_root}}/kubeconfig"
