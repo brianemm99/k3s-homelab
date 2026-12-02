@@ -99,7 +99,7 @@ spec:
     gitea:
       admin:
         existingSecret: forgejo-admin-secret
-        email: brianemm99@example.com # CHANGE ME
+        email: brianemm99@example.com
         passwordMode: initialOnlyNoReset
 
       metrics:

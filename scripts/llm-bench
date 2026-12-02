@@ -3,7 +3,7 @@
 # depend on what a given llama.cpp build prints to its log.
 #
 # Usage:
-#   scripts/llm-bench.sh <prompt-file> [runs] [max-tokens]
+#   scripts/llm-bench <prompt-file> [runs] [max-tokens]
 #
 # It asks for the API key and keeps it only inside
 # this script while it runs: not exported, not in shell history, not on any
