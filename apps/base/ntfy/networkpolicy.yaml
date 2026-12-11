@@ -1,0 +1,112 @@
+# ntfy server
+#   In:  cloudflared (public traffic), Alertmanager (alerts), and any pod
+#        in any namespace labelled homelab/ntfy-publisher: "true"
+#   Out: cluster DNS, and HTTPS to the internet (ntfy.sh upstream for iOS push)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ntfy
+spec:
+  podSelector:
+    matchLabels:
+      app: ntfy
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        # cloudflared in this namespace (no namespaceSelector = same namespace)
+        - podSelector:
+            matchLabels:
+              app: cloudflared
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alertmanager
+        # Opt-in for future apps: label a pod homelab/ntfy-publisher: "true"
+        # and it can publish to http://ntfy.ntfy.svc.cluster.local
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              homelab/ntfy-publisher: "true"
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8 # private: LAN / cluster pods and services
+              - 172.16.0.0/12 # private
+              - 192.168.0.0/16 # private: home LAN, node IPs
+              - 100.64.0.0/10 # Tailscale
+              - 169.254.0.0/16 # link-local
+      ports:
+        - protocol: TCP
+          port: 443
+---
+# cloudflared
+#   In:  nothing. Listing Ingress under policyTypes with no ingress rules
+#        blocks all inbound traffic, matches forgejo-runner policy.
+#   Out: cluster DNS, ntfy, and the Cloudflare edge
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cloudflared
+spec:
+  podSelector:
+    matchLabels:
+      app: cloudflared
+  # adding Ingress policyType with nothing defined defaults to nothing allowed
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              app: ntfy
+      ports:
+        - protocol: TCP
+          port: 8080
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 7844 # tunnel connection (protocol: http2)
+        - protocol: TCP
+          port: 443

@@ -6,6 +6,7 @@ resources:
   - storage.yaml
   - deployment.yaml
   - service.yaml
+  - networkpolicy.yaml
 
 configMapGenerator:
   - name: ntfy-config
