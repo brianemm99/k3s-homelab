@@ -8,7 +8,7 @@
 # It asks for the API key and keeps it only inside
 # this script while it runs: not exported, not in shell history, not on any
 # command line, and gone when the script ends.
-# make a file with a promt to point the script to
+# make a file with a prompt to point the script to
 #
 set -euo pipefail
 
