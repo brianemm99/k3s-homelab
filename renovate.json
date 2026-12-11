@@ -26,6 +26,18 @@
   ],
   "packageRules": [
     {
+      "description": "Batch Renovate releases self-updates into one PR per week",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "renovate/renovate"
+      ],
+      "schedule": [
+        "* * * * 0"
+      ],
+    },
+    {
       "description": "llama.cpp: tags are server-<backend>-b<build>, which Docker versioning rejects. Only offer builds of the same backend (rocm stays rocm), pin the digest, and only open a PR when approved on the Dependency Dashboard. No minimumReleaseAge: ghcr.io gives Renovate no release timestamps, so since Renovate 42 an age rule would hold every update forever.",
       "matchDatasources": [
         "docker"

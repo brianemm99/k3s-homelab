@@ -1,6 +1,6 @@
 apiVersion: v1
 data:
-    RENOVATE_TOKEN: ENC[AES256_GCM,data:d1zl1LvLxoaeFglqBXaphdxBZMWmgEGiIg8d77kdagItQ//4uwSE4yF8PcDMts8zQm2bNWj7Jfs=,iv:LmOIXZvp4AUch1GznuSgv7KijWfTEVvYnR7DSdqhih0=,tag:cvaGJP4ghXpFQdS7U17iQg==,type:str]
+    RENOVATE_TOKEN: ENC[AES256_GCM,data:2h8UhftYHST3VWxquPzCmWKAyuyWJpVJM0C1H1Ia4iHzWK4gaC2egeRk3/2NmI/8XO86/EaYy/cHKX8AAt/waxDFaNgVR+cDkK6hsnie/EIJ1bOOzgj6Ck1j6nRN,iv:u6JK3A6ExarzzmebBe4XpH/2GTnIv1zFtLUACAqHOjw=,tag:OhBeFwDWmF+ciJlqUoYnGw==,type:str]
 kind: Secret
 metadata:
     name: renovate-container-env
@@ -16,6 +16,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1m53mdahgvspp3j7smcw7y7zv9jw0kjqjaktyj4g88e5jlrj3cvzs7v64ms
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-08-17T00:02:45Z"
-    mac: ENC[AES256_GCM,data:jGPNnFEc+2sf0Hz8/3qof5fOvlWrItH7GiKCgQzgd2Dca/kkyixsC7BTQvoEPFy+vUxBhpJ8snWDFn+tO7GKqTOk6SS6QROG8B9R3BNV1bzvYYzJqDPjFS4zfDgZ1hVI47ZOyWA8h11nEBw7HmWNwH/PxI9JkduT8RUwUdv+pms=,iv:W538EhhNjPIWU7nD0EhSOHNVArLp5C9X/OXwccQ6l1s=,tag:VVRE/9QtuA49Y5k48g+FvA==,type:str]
+    lastmodified: "2026-12-11T20:55:06Z"
+    mac: ENC[AES256_GCM,data:rUvPx4rJvA7GqesZsdsDjErZD1uVuzRSLbt+Az210dp8QXMQIvjFNAwP4hSGd/duxFk62fCOVl4v2jDidTSk11TacX0C4E+toRHe4uAZ4eJb7hxULwPY6VV42iXqNJo+hH9zgiYOpccUsyKy5ylSUWoe5fleMulKJPNbXTa1ihc=,iv:fTfQPGbG6xDa7qDdxDI4SaPueucKjlnoOP1SoJkRqhQ=,tag:zLYCcItXFAwc/F2b+Ln6Rg==,type:str]
     version: 3.13.3

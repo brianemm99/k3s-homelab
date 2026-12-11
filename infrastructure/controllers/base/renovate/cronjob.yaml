@@ -14,9 +14,18 @@ spec:
           nodeSelector:
             node-role.kubernetes.io/control-plane: "true"
           automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 12021 # renovate image UID for user
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: renovate
-              image: renovate/renovate:latest
+              image: renovate/renovate:45.28.5
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
               args:
                 - brianemm99/k3s-homelab
               resources:
