@@ -19,8 +19,8 @@
       hourCycle: h23
 - openmeteo:
     label: Baltimore
-    latitude: 39.5246
-    longitude: -76.6590
+    latitude: 39.52
+    longitude: -76.65
     timezone: America/New_York
     units: imperial
     cache: 5
@@ -29,4 +29,3 @@
     focus: true
     showSearchSuggestions: false
     target: _blank
-
