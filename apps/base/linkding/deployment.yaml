@@ -13,9 +13,12 @@ spec:
         app: linkding
     spec:
       securityContext:
+        runAsNonRoot: true
         fsGroup: 33 # www-data group ID
         runAsUser: 33 # www-data user ID
         runAsGroup: 33 # www-data group ID
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: linkding
           image: sissbruecker/linkding:1.47.0
@@ -24,10 +27,16 @@ spec:
                 name: linkding-superuser
           ports:
             - containerPort: 9090
-
           securityContext:
             allowPrivilegeEscalation: false
-
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
           volumeMounts:
             - name: linkding-data
               mountPath: /etc/linkding/data
