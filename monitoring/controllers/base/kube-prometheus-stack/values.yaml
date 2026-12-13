@@ -37,7 +37,7 @@ data:
               accessModes: ["ReadWriteOnce"]
               resources:
                 requests:
-                  storage: 2Gi
+                  storage: 12Gi
     kubeControllerManager:
       enabled: false
     kubeScheduler:
