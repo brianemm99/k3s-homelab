@@ -65,18 +65,66 @@ Flux applies repo as three kustomizations:
 | Mealie | recipe manager | Tailscale | NAS | Manifests | Paused |
 | Audiobookshelf | audiobook library | Tailscale | NAS | Manifests | Paused |
 
+## Security
+
+**Exposure:** Only two hostnames are public, both outbound only Cloudflare tunnels.
+
+- [git](git.brinamem99.net): Forgejo read only. The tunnel rejects sign-in, registration, admin, the API docs, and `git push` before requests reach Forgejo. Forgejo itself has registration and password based API access disabled. Sign-in and SSH are only reachable through tailnet.
+- [ntfy](ntfy.brianemm99.net): ntfy has `deny-all` default access, so every topic needs a login.
+
+Everything else is reachable only from my tailnet.
+
+**NetworkPolicies**: Enforced by Cilium.
+
+| Namespace | Policy |
+| ----- | ---- |
+| forgejo | Forgejo accepts web traffic only from cloudflared and tailscale proxies. The CI runner and SSH only from the tailscale proxy. cloudflared accepts nothing and can only reach DNS, Forgejo, and Cloudflare edge. |
+| ntfy | ntfy accepts traffic only from cloudflared, Alertmanager, and pods labeled `homelab/ntfy-publisher: "true"`. Can only reach DNS and HTTPS on the internet. cloudflared acepts nothing and can only reach DNS, ntfy, and the Cloudflare edge. |
+| llm | llama-server accepts traffic only from Open WebUI and the Tailscale proxies, and has no egress. A separate, temporary policy allows HTTPS out for the initial model download only. |
+| open-webui | Open WebUi accepts traffic only from the tailscale proxy. Can only reach DNS and llama-server. |
+| forgejo-runner | No Ingress. Egress to DNS, Forgejo, and HTTPS on the internet. Private ranges (LAN, cluster, tailnet) are blocked. |
+
+**Pod Security**. Enforced per namespace.
+
+| Level | Namespaces |
+| ---- | ----- |
+| `restricted` | forgejo, homepage, linkding, llm, ntfy, open-webui, renovate |
+| `privileged` | monitoring (node-exporter needs host access), tailscale (proxy init container enables IP forwarding), forgejo-runner (Docker-in-Docker) |
+
+**Secrets**: Encrypted with SOPS + age and decrypted only inside the cluster by Flux. Age private key is backed up offline, outside the repo and admin workstation.
+
+**Supply Chain**:
+
+- Images and charts are pinned to versions where Renovate can maintain them. Nothing running on `latest`.
+- The LLM model is pinned to a Hugging Face revision and verified by SHA-256 before being used
+- Renovate authenticates using a fine-grained token limited to only this repo.
+- A branch ruleset on `main` blocks force pushed and deletion. History Flux has applied can not be rewritten.
+
 ## Screenshots
 
 Homepage:
 ![Homepage](docs/images/homepage20261101.png)
+
+## Bootstrap and Manual steps
+
+These steps live outside of git and need to rebuild them by hand:
+
+1) Install k3s with Flannel(default CNI controller) disabled, then install Cilium with `cilium install --values`
+2) Label and taint GPU node: `homelab/role=compute`, `homelab/gpu=amd` (for amd GPU), and the taint `homelab/compute:NoSchedule`.
+3) Create the `sops-age` Secret in `flux-system` from the age private key.
+4) Run `flux bootstrap github` against the repo.
+5) External Accounts: a Tailscale OAuth client for the operator plus ACL's for defined tags. Cloudflare tunnels for Forgejo and ntfy. A fine-grained token in GitHub for Renovate.
+6) In-App setup: ntfy users and tokens (Alertmanager publishing token), and register the Forgejo runner.
 
 ## Design Decisions
 
 - Tailscale for private access: Want to keep any applications that only need to be reached by me. Tailscale traffic is encrypted end-to-end with WireGuard, with TLS on top.
 - Cloudflare for public access: Anything that needs to be reachable from the internet goes through Cloudflare tunnels. The tunnels are outbound only, so no open ports on my home network.
   - Forgejo for public readability: tunnel blocks sign-in, admin, and git push. sign-in is tailscale only.
-  - n8n for webhooks
   - ntfy for push notifications to my phone even when tailscale is disabled.
+  - n8n(paused) for webhooks
+- Contained public pods. Any Internet facing Pods get Egress as well as Ingress policies. If any Pod were to be compromised, nothing else in the cluster can be reached.
+- Specified scheduled GPU node. A taint keeps everything off this node by default. A single Kustomize component lets only specified apps on the node, so placement must be explicit and is visible in the apps own `kustomization.yaml`.
 - Plain manifests over Helm charts: For single container applications, explicit manifests keep the security context, resources, and probes easier to review and maintain than large values files.
 - Update policy for kube-prometheus-stack: Minor and patch updates happen automatically. Major versions done by hand, so any breaking changes can be reviewed before they are applied.
 - Self-hosted Renovate: Using a CronJob in the cluster keeps the updating in the same GitOps loop that it manages.
