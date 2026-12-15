@@ -69,8 +69,8 @@ Flux applies repo as three kustomizations:
 
 **Exposure:** Only two hostnames are public, both outbound only Cloudflare tunnels.
 
-- [git](git.brinamem99.net): Forgejo read only. The tunnel rejects sign-in, registration, admin, the API docs, and `git push` before requests reach Forgejo. Forgejo itself has registration and password based API access disabled. Sign-in and SSH are only reachable through tailnet.
-- [ntfy](ntfy.brianemm99.net): ntfy has `deny-all` default access, so every topic needs a login.
+- git: Forgejo read only. The tunnel rejects sign-in, registration, admin, the API docs, and `git push` before requests reach Forgejo. Forgejo itself has registration and password based API access disabled. Sign-in and SSH are only reachable through tailnet.
+- ntfy: ntfy has `deny-all` default access, so every topic needs a login.
 
 Everything else is reachable only from my tailnet.
 
