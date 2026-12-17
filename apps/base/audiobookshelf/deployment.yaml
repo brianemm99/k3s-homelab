@@ -21,28 +21,27 @@ spec:
         runAsNonRoot: true
 
       containers:
-      - image: ghcr.io/advplyr/audiobookshelf:2.39.0
-        name: audiobookshelf
-        securityContext:
-          allowPrivilegeEscalation: false
+        - image: ghcr.io/advplyr/audiobookshelf:2.39.0
+          name: audiobookshelf
+          securityContext:
+            allowPrivilegeEscalation: false
 
-        envFrom:
-          - configMapRef:
-              name: audiobookshelf-configmap
-        ports:
-          - containerPort: 3005
-            protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: audiobookshelf-configmap
+          ports:
+            - containerPort: 3005
+              protocol: TCP
 
-
-        volumeMounts:
-          - name: audiobookshelf-config
-            mountPath: /config
-          - name: audiobookshelf-metadata
-            mountPath: /metadata
-          - name: audiobookshelf-audiobooks
-            mountPath: /audiobooks
-          - name: audiobookshelf-podcasts
-            mountPath: /podcasts
+          volumeMounts:
+            - name: audiobookshelf-config
+              mountPath: /config
+            - name: audiobookshelf-metadata
+              mountPath: /metadata
+            - name: audiobookshelf-audiobooks
+              mountPath: /audiobooks
+            - name: audiobookshelf-podcasts
+              mountPath: /podcasts
 
       restartPolicy: Always
 
@@ -59,4 +58,3 @@ spec:
         - name: audiobookshelf-podcasts
           persistentVolumeClaim:
             claimName: audiobookshelf-podcasts
-
