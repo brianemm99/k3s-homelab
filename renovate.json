@@ -35,7 +35,7 @@
       ],
       "schedule": [
         "* * * * 0"
-      ],
+      ]
     },
     {
       "description": "Batch devcontainer tools(mise) into one weekly PR",
