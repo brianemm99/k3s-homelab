@@ -1,0 +1,64 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  yamllint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install yamllint
+      - run: yamllint --format github .
+
+  renovate-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: npx --yes --package renovate -- renovate-config-validator --strict
+
+  secret-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every Secret must be SOPS-encrypted
+        run: |
+          fail=0
+          for f in $(grep -rlE '^kind: Secret' --include='*.yaml' .); do
+            if ! grep -q '^sops:' "$f"; then
+              echo "::error file=$f::Secret is not SOPS-encrypted"
+              fail=1
+            fi
+          done
+          exit $fail
+
+  # The only check to mark as required in the branch ruleset.
+  # Add every new job to `needs:` below.
+  all-checks-passed:
+    if: always()
+    needs: [yamllint, renovate-config, secret-guard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            echo "A required check failed"
+            exit 1
+          fi
