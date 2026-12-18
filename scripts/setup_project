@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# only run inside the devcontainer, never on the host
+[ "$DEVSY" = "true" ] || exit 0
+
+# push new branches without --set-upstream
+[ "$(git config --global push.autoSetupRemote)" = true ] || git config --global push.autoSetupRemote true
+
+# drop origin/<branch> refs once GitHub deletes the branch after merge
+[ "$(git config --global fetch.prune)" = true ] || git config --global fetch.prune true
+
+# install commit-msg + pre-commit hooks
+[ -f .git/hooks/commit-msg ] || pre-commit install

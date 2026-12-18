@@ -8,3 +8,11 @@ cilium-cli = "0.20.3"
 age = "1.4.0"
 sops = "3.13.3"
 cloudflared = "2026.11.2"
+python = "3.13"
+pre-commit = "4.7.0"
+
+[settings]
+experimental = true
+
+[hooks]
+enter = "bash ./scripts/setup_project"
