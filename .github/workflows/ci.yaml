@@ -3,6 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -68,11 +69,20 @@ jobs:
           done
           exit $fail
 
+  shellcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck --version
+      - run: shellcheck --format=gcc scripts/*
+
   # The only check to mark as required in the branch ruleset.
   # Add every new job to `needs:` below.
   all-checks-passed:
     if: always()
-    needs: [yamllint, renovate-config, secret-guard, kustomize-build]
+    needs:
+      [yamllint, renovate-config, secret-guard, kustomize-build, shellcheck]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
