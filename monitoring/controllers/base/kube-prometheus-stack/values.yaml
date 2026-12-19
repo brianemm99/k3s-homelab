@@ -69,6 +69,29 @@ data:
                 annotations:
                   summary: Disk is about to reach the kubelet's eviction threshold.
                   description: '{{ $labels.mountpoint }} on {{ $labels.instance }} has {{ printf "%.0f" $value }}% free. Below 15% the kubelet evicts pods; free space now.'
+    homelab-backup:
+      groups:
+        - name: homelab.backup
+          rules:
+            - alert: ResticBackupStale
+              expr:  time() - restic_backup_last_success_timestamp_seconds > 26 * 3600
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: No successful restic backup in over 26 hours.
+                description: 'Last success was {{ $value | humanizeDuration }} ago. Check the backup on the NAS.'
+            - alert: ResticBackupMetricMissing
+              expr: absent(restic_backup_last_success_timestamp_seconds)
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: Prometheus sees no restic backup metric. The backup has never succeeded, or node-exporter can't read the file.
+    prometheus-node-exporter:
+      # Read backup status written by the restic script on the NAS
+      extraArgs:
+        - --collector.textfile.directory=/host/root/var/lib/node_exporter/textfile_collector
     kubeEtcd:
       enabled: false
     defaultRules:
