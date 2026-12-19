@@ -10,10 +10,10 @@ The cluster runs on two nodes: mini NAS for the control plane and general worklo
 - Encrypted secrets in Git. Every credential is encrypted with SOPS + age and decrypted in cluster by Flux
 - Private by default. Apps are reachable through the Tailscale Kubernetes Operator over my tailnet, with automatic TLS. Only apps that need to be public go out through Cloudflare tunnels. No ports are opened on the router.
 - Automated dependency updates. Self-hosted Renovate CronJob scans images, Helm charts, and admin toolchain every four hours and opens PRs.
-- Hardened workloads. Pod Security is enforced per namespace, `restricted` whereever possible. A few namespaces are set to `privileged` where needed, which are labeled and documented. Internet facing pods have NetworkPolicies on both Ingress and Egress.
+- Hardened workloads. Pod Security is enforced per namespace, `restricted` wherever possible. A few namespaces are set to `privileged` where needed, which are labeled and documented. Internet facing pods have NetworkPolicies on both Ingress and Egress.
 - Reproducible tooling. A devcontainer plus `mise` version-pinned admin toolchain.
   - kubectl, helm, k9s, flux, Cilium, hubble, SOPS + age, cloudflared.
-- Local LLM on the GPU node. llama-cpp servers a pinned, checksum verified model on an AMD RX 9070XT, with Open WebUI as the chat frontend.
+- Local LLM on the GPU node. llama-cpp serves a pinned, checksum verified model on an AMD RX 9070XT, with Open WebUI as the chat frontend.
 
 ## Architecture
 
@@ -39,7 +39,7 @@ Flux applies repo as three kustomizations:
 
 | Layer | Tool | Notes |
 | ---- | ---- | ---- |
-| Disribution | k3s | Lightweight Kubernetes |
+| Distribution | k3s | Lightweight Kubernetes |
 | GitOps | FluxCD | Reconciles main every 10 minutes |
 | CNI | Cilium + Hubble | eBPF networking and flow monitoring |
 | GPU | AMD GPU device plugin | Exposes RX 9070 XT to Pods as `amd.com/gpu` |
@@ -79,9 +79,9 @@ Everything else is reachable only from my tailnet.
 | Namespace | Policy |
 | ----- | ---- |
 | forgejo | Forgejo accepts web traffic only from cloudflared and tailscale proxies. The CI runner and SSH only from the tailscale proxy. cloudflared accepts nothing and can only reach DNS, Forgejo, and Cloudflare edge. |
-| ntfy | ntfy accepts traffic only from cloudflared, Alertmanager, and pods labeled `homelab/ntfy-publisher: "true"`. Can only reach DNS and HTTPS on the internet. cloudflared acepts nothing and can only reach DNS, ntfy, and the Cloudflare edge. |
+| ntfy | ntfy accepts traffic only from cloudflared, Alertmanager, and pods labeled `homelab/ntfy-publisher: "true"`. Can only reach DNS and HTTPS on the internet. cloudflared accepts nothing and can only reach DNS, ntfy, and the Cloudflare edge. |
 | llm | llama-server accepts traffic only from Open WebUI and the Tailscale proxies, and has no egress. A separate, temporary policy allows HTTPS out for the initial model download only. |
-| open-webui | Open WebUi accepts traffic only from the tailscale proxy. Can only reach DNS and llama-server. |
+| open-webui | Open WebUI accepts traffic only from the tailscale proxy. Can only reach DNS and llama-server. |
 | forgejo-runner | No Ingress. Egress to DNS, Forgejo, and HTTPS on the internet. Private ranges (LAN, cluster, tailnet) are blocked. |
 
 **Pod Security**. Enforced per namespace.
@@ -98,7 +98,7 @@ Everything else is reachable only from my tailnet.
 - Images and charts are pinned to versions where Renovate can maintain them. Nothing running on `latest`.
 - The LLM model is pinned to a Hugging Face revision and verified by SHA-256 before being used
 - Renovate authenticates using a fine-grained token limited to only this repo.
-- A branch ruleset on `main` blocks force pushed and deletion. History Flux has applied can not be rewritten.
+- A branch ruleset on `main` blocks force pushes and deletion. History Flux has applied can not be rewritten.
 
 ## Screenshots
 
@@ -128,6 +128,22 @@ These steps live outside of git and need to rebuild them by hand:
 - Plain manifests over Helm charts: For single container applications, explicit manifests keep the security context, resources, and probes easier to review and maintain than large values files.
 - Update policy for kube-prometheus-stack: Minor and patch updates happen automatically. Major versions done by hand, so any breaking changes can be reviewed before they are applied.
 - Self-hosted Renovate: Using a CronJob in the cluster keeps the updating in the same GitOps loop that it manages.
+
+## CI
+
+- `ci.yaml`
+  - yaml linting
+  - renovate config validation
+  - encrypted secrets verification
+  - kustomize build verification
+  - shellcheck runs for scripts
+
+- `pr-title.yaml`
+  - PRs following conventional commit verification
+
+## Backup
+
+restic runs once daily on the NAS and backs up `/var/lib/rancher/k3s/storage` (excluding prometheus) to the NAS backup drive. If no backup happens for 26 hours, an alert is sent to ntfy.
 
 ## Admin Environment
 
