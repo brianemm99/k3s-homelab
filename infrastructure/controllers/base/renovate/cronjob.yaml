@@ -21,7 +21,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: renovate
-              image: renovate/renovate:45.44.1
+              image: renovate/renovate:45.47.1
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
