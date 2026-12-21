@@ -1,14 +1,14 @@
 [tools]
-kubectl = "1.37.3"
-helm = "4.3.2"
-k9s = "0.51.0"
+kubectl = "1.38.0"
+helm = "4.3.3"
+k9s = "0.60.0"
 flux2 = "2.10.2"
 cilium-cli = "0.20.3"
-"aqua:cilium/hubble" = "1.20.4"
+"aqua:cilium/hubble" = "1.20.6"
 age = "1.4.0"
 sops = "3.13.3"
-cloudflared = "2026.11.2"
-python = "3.13"
+cloudflared = "2026.12.2"
+python = "3.15.3"
 pre-commit = "4.7.0"
 
 [settings]
